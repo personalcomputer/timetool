@@ -5,7 +5,7 @@ formats.
 
 It accepts a time as input, in any format, and then outputs it in many different formats and timezones at once.
 
-timetool is not meant to used in scripts, it was just created to be a better & faster alternative to commonly used web
+timetool is mainly meant for interactive use (though `-i` gives script friendly output), and was created to be a better & faster alternative to commonly used web
 tools like https://www.epochconverter.com/ and https://www.timeanddate.com/worldclock/converter.html.
 
 ## Install
@@ -27,21 +27,22 @@ $ t 2303078400
 2303078400
 2042-12-25T00:00:00.000+00:00     Dec 25, 2042 0:00:00 UTC
 2042-12-24T16:00:00.000-08:00     Dec 24, 2042 4:00:00 PM PST
-Dec 25, 2042 0:00 UTC (Dec 24 4:00p PST)
+~21.0 years from now (662590750.241 seconds from now)
 ```
-(Note: all the examples on this page were ran from a computer in California, hence the automatic inclusion of Pacfic
+(Note: all the examples on this page were ran from a computer in California, hence the automatic inclusion of Pacific
 Time ("PST" and "PDT") in all results)
 
 Get the current time in many different timezones at once:
 ```
-$ t now in ist,cst,cet
+$ t -o now in ist,cst,cet
 1640487650
 2021-12-25T19:00:49.759-08:00     Dec 25, 2021 7:00:49 PM PST
 2021-12-26T08:30:49.759+05:30     Dec 26, 2021 8:30:49 AM IST
-2021-12-25T21:00:49.759-06:00     Dec 25, 2021 9:00:49 PM CST
+2021-12-26T11:00:49.759+08:00     Dec 26, 2021 11:00:49 CST
 2021-12-26T04:00:49.759+01:00     Dec 26, 2021 4:00:49 CET
 2021-12-26T03:00:49.759+00:00     Dec 26, 2021 3:00:49 UTC
-Dec 25, 2021 7:00:49 PM PST (Dec 26 8:30:49a IST / Dec 25 9:00:49p CST / Dec 26 4:00:49 CET / Dec 26 3:00:49 UTC)
+Dec 25, 2021 7:00:49 PM PST (Dec 26 8:30:49a IST / Dec 26 11:00:49 CST / Dec 26 4:00:49 CET / Dec 26 3:00:49 UTC)
+~now (0.0 seconds ago)
 ```
 
 Parse in a time string from an arbitrary timezone:
@@ -51,16 +52,16 @@ $ t October 10th 2023 1:30 am Australia/Sydney
 2023-10-10T01:30:00.000+11:00     Oct 10, 2023 1:30:00 AM AEDT
 2023-10-09T07:30:00.000-07:00     Oct 09, 2023 7:30:00 AM PDT
 2023-10-09T14:30:00.000+00:00     Oct 09, 2023 14:30:00 UTC
-Oct 10, 2023 1:30 AM AEDT (Oct 09 7:30a PDT / Oct 09 14:30 UTC)
+~1.8 years from now (56374150.241 seconds from now)
 ```
 
 Display what time it was 7 hours ago:
 ```
 $ t -7h
-1640463095
-2021-12-25T12:11:34.903-08:00     Dec 25, 2021 12:11:34 PM PST
-2021-12-25T20:11:34.903+00:00     Dec 25, 2021 20:11:34 UTC
-Dec 25, 2021 12:11:34 PM PST (20:11:34 UTC)
+1640462450
+2021-12-25T12:00:49.759-08:00     Dec 25, 2021 12:00:49 PM PST
+2021-12-25T20:00:49.759+00:00     Dec 25, 2021 20:00:49 UTC
+~7.0 hours ago (25200.0 seconds ago)
 ```
 
 ## Usage

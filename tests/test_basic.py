@@ -1,5 +1,6 @@
 import datetime
 
+import pytest
 import pytz
 from freezegun import freeze_time
 
@@ -8,7 +9,7 @@ freezer = freeze_time(pytz.timezone("America/Los_Angeles").localize(datetime.dat
 freezer.start()
 
 
-from timetool.main import run  # noqa: E402
+from timetool.main import parse_datetime, run  # noqa: E402
 
 
 def _test(capsys, args):
@@ -37,7 +38,7 @@ def test_2(capsys):
 def test_3(capsys):
     assert _test(capsys, ["t", "May", "15,", "2021", "01:01:46", "PM", "PDT"]) == (
         "\x1b[1m1621108906\x1b[0m\n"
-        + "2021-05-15T13:01:46.000-07:00     May 15, 2021 13:01:46 -0700\n"
+        + "2021-05-15T13:01:46.000-07:00     May 15, 2021 1:01:46 PM PDT\n"
         + "2021-05-15T20:01:46.000+00:00     May 15, 2021 20:01:46 UTC\n"
         + "~1.4 years ago (42781155.299009 seconds ago)\n"
     )
@@ -65,7 +66,7 @@ def test_5(capsys):
 def test_6(capsys):
     assert _test(capsys, ["t", "5pm", "PDT", "in", "CEST"]) == (
         "\x1b[1m1663891200\x1b[0m\n"
-        + "2022-09-22T17:00:00.000-07:00     Sep 22, 2022 17:00:00 -0700\n"
+        + "2022-09-22T17:00:00.000-07:00     Sep 22, 2022 5:00:00 PM PDT\n"
         + "2022-09-23T02:00:00.000+02:00     Sep 23, 2022 2:00:00 CEST\n"
         + "2022-09-23T00:00:00.000+00:00     Sep 23, 2022 0:00:00 UTC\n"
         + "~19.0 minutes from now (1138.700991 seconds from now)\n"
@@ -147,3 +148,35 @@ def test_14(capsys):
         + "2022-09-22T23:41:01.299+00:00     Sep 22, 2022 23:41:01 UTC\n"
         + "~now (0.0 seconds ago)\n"
     )
+
+
+@pytest.mark.parametrize("value", ["1621108906", "1621108906000", "1621108906000000", "1621108906000000000"])
+def test_unix_precisions(value):
+    assert parse_datetime(value).timestamp() == 1621108906
+
+
+def test_lowercase_utc_offset():
+    assert parse_datetime("2021-05-15 17:00 utc+6").utcoffset() == datetime.timedelta(hours=6)
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ["5pm", "Foo/Bar"],
+        ["now", "in", "Foo/Bar"],
+        ["garbage"],
+        ["+", "1h", "30m"],
+        ["now", "-", "garbage"],
+        ["now", "-", "1d", "-", "1d"],
+        ["now", "+", "now"],
+    ],
+)
+def test_errors(capsys, args):
+    with pytest.raises(SystemExit) as exc:
+        run(["t"] + args)
+    assert str(exc.value).startswith("Error: ")
+    assert capsys.readouterr().out == ""
+
+
+def test_extended_zero_delta(capsys):
+    assert "None" not in _test(capsys, ["t", "now", "-e"])
